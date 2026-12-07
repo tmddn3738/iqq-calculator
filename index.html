@@ -44,14 +44,6 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 .hint{font-size:12px;color:var(--mute);margin-top:6px}
 .ex{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
 .sv{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit}
-.md{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:9}
-.md>div{background:var(--card);border-radius:18px;padding:22px 20px 16px;max-width:340px;width:100%;text-align:center}
-.md .ic{width:48px;height:48px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto 10px}
-.md .ic svg{width:24px;height:24px}
-.md h3{margin:0 0 4px;font-size:17px}.md p{margin:0 0 16px;font-size:13px;color:var(--mute)}
-.md .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.md button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:11px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-.md button.y{background:var(--brand);border-color:var(--brand);color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;z-index:10}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .tab{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -232,14 +224,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
   <div class="hint">공포탐욕지수 수치 출처: <a href="https://www.benzinga.com/node/63819721" target="_blank" rel="noopener" style="color:var(--brand)">Benzinga(영어)</a>. 투자 권유가 아니며, 매매 수수료와 신고 대행료는 반영하지 않았습니다.</div>
 </section>
 
-<div class="hint" id="ver" style="text-align:center;margin-top:-4px">화면 버전 10</div>
 </div>
-
-<div class="md" id="md" hidden role="dialog" aria-modal="true"><div>
-  <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></div>
-  <h3>저장하시겠습니까?</h3><p id="mdTxt"></p>
-  <div class="bt"><button id="mdNo" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>아니오</button><button id="mdYes" class="y" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>예</button></div>
-</div></div>
 
 <script>
 var SC=[
@@ -350,6 +335,90 @@ function setCur(c){
   $('u1').textContent=c==='USD'?'달러 / 월':'원 / 월';$('u2').textContent=c==='USD'?'달러':'원';$('u3').textContent=c==='USD'?'달러':'원';
   Array.prototype.forEach.call($('cur').children,function(b){b.className=b.dataset.c===c?'on':''});
   presets();render();msg();mmsg();
+}
+function presets(){
+  var a=st.cur==='USD'?[0,300,500,1000]:[0,500000,1000000,1500000];
+  $('presets').innerHTML=a.map(function(v){return '<button class="pill" data-v="'+v+'">'+(st.cur==='USD'?'$'+v:(v?(v/10000)+'만원':'0원'))+'</button>'}).join('');
+  Array.prototype.forEach.call($('presets').children,function(b){b.onclick=function(){$('monthly').value=Number(b.dataset.v).toLocaleString('en-US');render();renderGoal();mmsg()}});
+}
+function commaInput(el,cb){el.addEventListener('input',function(){var n=num(el.value);el.value=n?n.toLocaleString('en-US'):'0';(cb||render)()})}
+
+/* build static UI */
+$('tabs').innerHTML=[1,5,10].map(function(n){return '<button class="tab" id="tab'+n+'" data-n="'+n+'">'+n+'년 후<small>'+(n*12)+'개월 적립</small></button>'}).join('');
+Array.prototype.forEach.call($('tabs').children,function(b){b.onclick=function(){st.period=+b.dataset.n;render()}});
+$('fxd').innerHTML=FXD.map(function(f,i){return '<button class="pill" data-i="'+i+'">'+f.n+'</button>'}).join('');
+Array.prototype.forEach.call($('fxd').children,function(b){b.onclick=function(){st.fxd=FXD[+b.dataset.i].v;render()}});
+$('crashes').innerHTML=CRASH.map(function(c,i){return '<button class="pill'+(i===0?' on':'')+'" data-i="'+i+'">'+c.n+'</button>'}).join('');
+Array.prototype.forEach.call($('crashes').children,function(b){b.onclick=function(){
+  st.crash=CRASH[+b.dataset.i].v;
+  Array.prototype.forEach.call($('crashes').children,function(x){x.className='pill'+(x===b?' on':'')});
+  $('crashHint').textContent=crashText();render()}});
+var opts='';for(var q=1;q<=9;q++)opts+='<option value="'+q+'"'+(q===3?' selected':'')+'>'+q+'년 차</option>';
+$('crashYear').innerHTML=opts;
+$('crashYear').onchange=function(){st.cy=+this.value;$('crashHint').textContent=crashText();render()};
+$('crashHint').textContent=crashText();
+Array.prototype.forEach.call($('cur').children,function(b){b.onclick=function(){setCur(b.dataset.c)}});
+$('goalY').onchange=renderGoal;
+commaInput($('monthly'));commaInput($('lump'));commaInput($('goal'),renderGoal);commaInput($('fx'));
+$('tp').innerHTML=TOP.map(function(t,i){return '<li><span class="n">'+(i+1)+'</span><b>'+t[0]+'</b><span class="bar"><i style="width:'+(t[2]/9*100)+'%"></i></span><span class="w">'+t[2].toFixed(2)+'%</span></li>'}).join('');
+$('tpSum').textContent='상위 10개 종목 합계 '+TOP.reduce(function(a,t){return a+t[2]},0).toFixed(2)+'% · 출처: TradingView';
+
+/* gauge */
+(function(){
+  var zones=[['#d92d20',0,25],['#f79009',25,45],['#98a2b3',45,55],['#7cc576',55,75],['#12915a',75,100]],g='';
+  function pt(p,r){var a=Math.PI*(1-p/100);return [100+r*Math.cos(a),100-r*Math.sin(a)]}
+  zones.forEach(function(z){var a=pt(z[1],80),b=pt(z[2],80);g+='<path d="M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A80 80 0 0 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+'" fill="none" stroke="'+z[0]+'" stroke-width="14"/>'});
+  var n=pt(FG,62);
+  g+='<line x1="100" y1="100" x2="'+n[0].toFixed(1)+'" y2="'+n[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/>';
+  $('gauge').innerHTML=g;$('gv').textContent=FG;
+  $('gl').textContent=FG<25?'극단적 공포':FG<45?'공포':FG<55?'중립':FG<75?'탐욕':'극단적 탐욕';
+  $('gl').style.color=FG<45?'var(--up)':'var(--ink)';
+})();
+
+/* 보유금액 저장 */
+var KEY='iqq-holding-v1',saved=null;
+function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+function curState(){return {v:num($('lump').value),c:st.cur}}
+function dirty(){var c=curState();return saved?(saved.v!==c.v||saved.c!==c.c):c.v>0}
+function msg(){
+  var t;
+  if(saved){var d=new Date(saved.t);t='저장됨: '+fm(saved.v,saved.c)+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);if(dirty())t+=' · 변경됨(저장 전)'}
+  else t='저장하면 다음에 열 때 보유금액이 자동으로 채워져요 (이 기기에만 저장)';
+  $('saveMsg').textContent=t;
+}
+function doSave(){
+  var c=curState();
+  try{var o={v:c.v,c:c.c,t:Date.now()};localStorage.setItem(KEY,JSON.stringify(o));saved=o;toast('저장했어요');msg();return true}
+  catch(e){toast('이 환경에서는 저장할 수 없어요');msg();return false}
+}
+try{var rr=localStorage.getItem(KEY);if(rr)saved=JSON.parse(rr)}catch(e){}
+if(saved&&typeof saved.v==='number'){if(saved.c==='USD')setCur('USD');$('lump').value=saved.v.toLocaleString('en-US')}
+$('lump').addEventListener('input',msg);
+$('saveBtn').onclick=doSave;
+
+/* 매월 적립금 저장 */
+var MK='iqq-monthly-v1',savedM=null;
+function mdirty(){var v=num($('monthly').value);return savedM?(savedM.v!==v||savedM.c!==st.cur):v>0}
+function mmsg(){
+  var t;
+  if(savedM){var d=new Date(savedM.t);t='저장됨: '+fm(savedM.v,savedM.c)+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);if(mdirty())t+=' · 변경됨(저장 전)'}
+  else t='저장하면 다음에 열 때 매월 적립금이 자동으로 채워져요. 저장 전에는 0원으로 시작해요 (이 기기에만 저장)';
+  $('saveMMsg').textContent=t;
+}
+function doSaveM(){
+  try{var o={v:num($('monthly').value),c:st.cur,t:Date.now()};localStorage.setItem(MK,JSON.stringify(o));savedM=o;toast('매월 적립금을 저장했어요');mmsg();return true}
+  catch(e){toast('이 환경에서는 저장할 수 없어요');mmsg();return false}
+}
+try{var mr=localStorage.getItem(MK);if(mr)savedM=JSON.parse(mr)}catch(e){}
+if(savedM&&typeof savedM.v==='number'){
+  if(savedM.c==='USD'&&st.cur!=='USD'&&!saved)setCur('USD');
+  if(savedM.c===st.cur)$('monthly').value=savedM.v.toLocaleString('en-US');
+}
+$('monthly').addEventListener('input',mmsg);
+$('saveMBtn').onclick=doSaveM;
+Array.prototype.forEach.call($('cur').children,function(b){b.addEventListener('click',function(){setTimeout(function(){msg();mmsg()},0)})});
+
+presets();render();msg();mmsg();
 }
 function presets(){
   var a=st.cur==='USD'?[0,300,500,1000]:[0,500000,1000000,1500000];
