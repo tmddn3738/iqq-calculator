@@ -24,6 +24,17 @@ svg.i{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:2;st
 <div class="wrap">
 
 <style>
+.ex{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+.sv{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:9}
+.md>div{background:var(--card);border-radius:18px;padding:22px 20px 16px;max-width:340px;width:100%;text-align:center}
+.md .ic{width:48px;height:48px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto 10px}
+.md .ic svg{width:24px;height:24px}
+.md h3{margin:0 0 4px;font-size:17px}.md p{margin:0 0 16px;font-size:13px;color:var(--mute)}
+.md .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.md button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:11px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.md button.y{background:var(--brand);border-color:var(--brand);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;z-index:10}
 .hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
 .logo svg{width:24px;height:24px}
@@ -34,7 +45,8 @@ svg.i{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:2;st
 </style>
 <header class="hd">
   <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
-  <div><h1>IQQ 적립식 수익 계산기</h1><p>iShares Nasdaq 100 ETF · 매달 사면 얼마가 될까?</p></div>
+  <div style="flex:1"><h1>IQQ 적립식 수익 계산기</h1><p>iShares Nasdaq 100 ETF</p></div>
+  <button id="exitBtn" class="ex" aria-label="나가기"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>나가기</span></button>
 </header>
 <div class="chips">
   <span class="chip"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>상장 2026.07.08</span>
@@ -66,8 +78,9 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
   <div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h18M3 10h18M8 16l4 4 4-4M12 20V10"/></svg>매월 적립금</div>
   <div class="inp"><input id="monthly" inputmode="numeric" value="500,000" autocomplete="off"><span id="u1">원 / 월</span></div>
   <div class="row" id="presets"></div>
-  <div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>현재 보유금액</div>
+  <div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>현재 보유금액<button id="saveBtn" class="sv" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>저장</button></div>
   <div class="inp"><input id="lump" inputmode="numeric" value="0" autocomplete="off"><span id="u2">원</span></div>
+  <div class="hint" id="saveMsg"></div>
 </section>
 
 <style>
@@ -171,6 +184,11 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 
 </div>
 
+<div class="md" id="md" hidden role="dialog" aria-modal="true"><div>
+  <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></div>
+  <h3>저장하시겠습니까?</h3><p id="mdTxt"></p>
+  <div class="bt"><button id="mdNo" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>아니오</button><button id="mdYes" class="y" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>예</button></div>
+</div></div>
 <script>
 var SC=[
  {k:'low',name:'보수',rate:3.3,col:'var(--c1)',sub:'전문기관 전망 기준'},
@@ -280,6 +298,40 @@ commaInput($('monthly'));commaInput($('lump'));
   $('gl').style.color=FG<45?'var(--up)':'var(--ink)';
 })();
 presets();render();
+var KEY='iqq-holding-v1',saved=null;
+function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+function fm(v,c){return c==='USD'?'$'+v.toLocaleString('en-US'):v.toLocaleString('en-US')+'원'}
+function curState(){return {v:num($('lump').value),c:st.cur}}
+function dirty(){var c=curState();return saved?(saved.v!==c.v||saved.c!==c.c):c.v>0}
+function msg(){
+  var t;
+  if(saved){var d=new Date(saved.t);t='저장됨: '+fm(saved.v,saved.c)+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);if(dirty())t+=' · 변경됨(저장 전)'}
+  else t='저장하면 다음에 열 때 보유금액이 자동으로 채워져요 (이 기기에만 저장)';
+  $('saveMsg').textContent=t;
+}
+function doSave(){
+  var c=curState();
+  try{var o={v:c.v,c:c.c,t:Date.now()};localStorage.setItem(KEY,JSON.stringify(o));saved=o;toast('저장했어요');msg();return true}
+  catch(e){toast('이 환경에서는 저장할 수 없어요');msg();return false}
+}
+try{var r=localStorage.getItem(KEY);if(r)saved=JSON.parse(r)}catch(e){}
+if(saved&&typeof saved.v==='number'){
+  if(saved.c==='USD')setCur('USD');
+  $('lump').value=saved.v.toLocaleString('en-US');render();
+}
+msg();
+$('lump').addEventListener('input',msg);
+$('saveBtn').onclick=doSave;
+Array.prototype.forEach.call($('cur').children,function(b){b.addEventListener('click',function(){setTimeout(msg,0)})});
+function leave(){try{window.close()}catch(e){}setTimeout(function(){toast('앱을 닫아도 돼요')},300)}
+$('exitBtn').onclick=function(){
+  if(!dirty()){leave();return}
+  $('mdTxt').textContent='현재 보유금액 '+fm(num($('lump').value),st.cur)+'을 저장하고 나갈까요?';
+  $('md').hidden=false;
+};
+$('mdYes').onclick=function(){$('md').hidden=true;doSave();leave()};
+$('mdNo').onclick=function(){$('md').hidden=true;leave()};
+window.addEventListener('beforeunload',function(e){if(dirty()&&num($('lump').value)>0){e.preventDefault();e.returnValue=''}});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
