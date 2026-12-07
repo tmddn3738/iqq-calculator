@@ -232,7 +232,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
   <div class="hint">공포탐욕지수 수치 출처: <a href="https://www.benzinga.com/node/63819721" target="_blank" rel="noopener" style="color:var(--brand)">Benzinga(영어)</a>. 투자 권유가 아니며, 매매 수수료와 신고 대행료는 반영하지 않았습니다.</div>
 </section>
 
-<div class="hint" style="text-align:center;margin-top:-4px">화면 버전 9</div>
+<div class="hint" id="ver" style="text-align:center;margin-top:-4px">화면 버전 10</div>
 </div>
 
 <div class="md" id="md" hidden role="dialog" aria-modal="true"><div>
@@ -435,7 +435,9 @@ Array.prototype.forEach.call($('cur').children,function(b){b.addEventListener('c
 
 /* 뒤로가기 → 저장 확인 */
 var armed=false,allow=false;
-function arm(){if(armed)return;armed=true;try{history.pushState({iqq:1},'')}catch(e){}}
+function verTxt(extra){var d=$('ver');if(d)d.textContent='화면 버전 10 · 뒤로가기 확인 '+extra}
+function arm(){if(armed)return;armed=true;try{history.pushState({iqq:1},'');verTxt('준비됨 (기록 '+history.length+')')}catch(e){verTxt('사용 불가')}}
+verTxt('대기 (화면을 한 번 누르면 켜져요)');
 ['click','pointerup','touchend','keydown','input','change'].forEach(function(ev){window.addEventListener(ev,arm,{passive:true,capture:true})});
 function showPrompt(){
   var p=[];
@@ -453,7 +455,7 @@ window.addEventListener('popstate',function(){
   if(allow||!armed)return;
   if(dirty()||mdirty()){
     try{history.pushState({iqq:1},'')}catch(e){}
-    showPrompt();
+    showPrompt();verTxt('작동함');
   }else{allow=true;history.back()}
 });
 $('mdYes').onclick=function(){if(dirty())doSave();if(mdirty())doSaveM();exitNow()};
