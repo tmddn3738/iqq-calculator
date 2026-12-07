@@ -232,6 +232,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
   <div class="hint">공포탐욕지수 수치 출처: <a href="https://www.benzinga.com/node/63819721" target="_blank" rel="noopener" style="color:var(--brand)">Benzinga(영어)</a>. 투자 권유가 아니며, 매매 수수료와 신고 대행료는 반영하지 않았습니다.</div>
 </section>
 
+<div class="hint" style="text-align:center;margin-top:-4px">화면 버전 9</div>
 </div>
 
 <div class="md" id="md" hidden role="dialog" aria-modal="true"><div>
@@ -435,7 +436,7 @@ Array.prototype.forEach.call($('cur').children,function(b){b.addEventListener('c
 /* 뒤로가기 → 저장 확인 */
 var armed=false,allow=false;
 function arm(){if(armed)return;armed=true;try{history.pushState({iqq:1},'')}catch(e){}}
-['pointerdown','touchstart','keydown'].forEach(function(ev){window.addEventListener(ev,arm,{once:true,passive:true})});
+['click','pointerup','touchend','keydown','input','change'].forEach(function(ev){window.addEventListener(ev,arm,{passive:true,capture:true})});
 function showPrompt(){
   var p=[];
   if(dirty())p.push('현재 보유금액 '+fm(num($('lump').value),st.cur));
