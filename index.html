@@ -123,7 +123,6 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 <header class="hd">
   <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
   <div style="flex:1"><h1>IQQ 적립식 수익 계산기</h1><p>iShares Nasdaq 100 ETF</p></div>
-  <button id="exitBtn" class="ex" aria-label="나가기"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>나가기</span></button>
 </header>
 <div class="chips">
   <span class="chip"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>상장 2026.07.08</span>
@@ -433,18 +432,31 @@ $('monthly').addEventListener('input',mmsg);
 $('saveMBtn').onclick=doSaveM;
 Array.prototype.forEach.call($('cur').children,function(b){b.addEventListener('click',function(){setTimeout(function(){msg();mmsg()},0)})});
 
-function leave(){try{window.close()}catch(e){}setTimeout(function(){toast('앱을 닫아도 돼요')},300)}
-$('exitBtn').onclick=function(){
-  var d1=dirty(),d2=mdirty();
-  if(!d1&&!d2){leave();return}
+/* 뒤로가기 → 저장 확인 */
+var armed=false,allow=false;
+function arm(){if(armed)return;armed=true;try{history.pushState({iqq:1},'')}catch(e){}}
+['pointerdown','touchstart','keydown'].forEach(function(ev){window.addEventListener(ev,arm,{once:true,passive:true})});
+function showPrompt(){
   var p=[];
-  if(d1)p.push('현재 보유금액 '+fm(num($('lump').value),st.cur));
-  if(d2)p.push('매월 적립금 '+fm(num($('monthly').value),st.cur));
+  if(dirty())p.push('현재 보유금액 '+fm(num($('lump').value),st.cur));
+  if(mdirty())p.push('매월 적립금 '+fm(num($('monthly').value),st.cur));
   $('mdTxt').textContent=p.join(', ')+'을(를) 저장하고 나갈까요?';
   $('md').hidden=false;
-};
-$('mdYes').onclick=function(){$('md').hidden=true;if(dirty())doSave();if(mdirty())doSaveM();leave()};
-$('mdNo').onclick=function(){$('md').hidden=true;leave()};
+}
+function exitNow(){
+  allow=true;$('md').hidden=true;
+  history.go(-2);
+  setTimeout(function(){try{window.close()}catch(e){}toast('한 번 더 뒤로가기를 누르면 나가요')},500);
+}
+window.addEventListener('popstate',function(){
+  if(allow||!armed)return;
+  if(dirty()||mdirty()){
+    try{history.pushState({iqq:1},'')}catch(e){}
+    showPrompt();
+  }else{allow=true;history.back()}
+});
+$('mdYes').onclick=function(){if(dirty())doSave();if(mdirty())doSaveM();exitNow()};
+$('mdNo').onclick=function(){exitNow()};
 window.addEventListener('beforeunload',function(e){if((dirty()&&num($('lump').value)>0)||(mdirty()&&num($('monthly').value)>0)){e.preventDefault();e.returnValue=''}});
 
 presets();render();msg();mmsg();
