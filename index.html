@@ -142,7 +142,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
   <div class="hint" id="saveMsg"></div>
   <div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M7 16V4M7 4L3 8M7 4l4 4M17 8v12M17 20l4-4M17 20l-4-4"/></svg>원/달러 환율</div>
   <div class="inp sm"><input id="fx" inputmode="numeric" value="1,315" autocomplete="off"><span>원 / $1</span></div>
-  <div class="hint">12월 4일 오전 약 1,315원 수준이에요. 실제 환율로 고쳐 쓰세요.</div>
+  <div class="hint" id="fxMsg">실시간 환율을 불러오는 중이에요…</div>
 </section>
 
 <!-- 결과 -->
@@ -379,6 +379,23 @@ $('monthly').addEventListener('input',mmsg);
 $('saveMBtn').onclick=doSaveM;
 Array.prototype.forEach.call($('cur').children,function(b){b.addEventListener('click',function(){setTimeout(function(){msg();mmsg()},0)})});
 
+/* 실시간 환율 (open.er-api.com, 하루 1회 갱신되는 공개 환율) */
+var fxEdited=false;
+$('fx').addEventListener('input',function(){fxEdited=true});
+function loadFx(){
+  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},8000);
+  fetch('https://open.er-api.com/v6/latest/USD',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){
+    clearTimeout(tm);
+    var r=j&&j.rates&&j.rates.KRW;
+    if(!(r>500&&r<5000))throw 0;
+    if(!fxEdited){$('fx').value=Math.round(r).toLocaleString('en-US');render()}
+    var d=j.time_last_update_utc?new Date(j.time_last_update_utc):null;
+    var ds=d&&!isNaN(d)?(d.getMonth()+1)+'월 '+d.getDate()+'일 기준 ':'';
+    $('fxMsg').textContent=(fxEdited?'직접 입력한 환율을 쓰고 있어요. 실시간 환율은 ':'실시간 환율 ')+ds+'약 '+Math.round(r).toLocaleString('en-US')+'원이에요.';
+  }).catch(function(){clearTimeout(tm);$('fxMsg').textContent='실시간 환율을 못 불러와서 기본값(1,315원)을 쓰고 있어요. 실제 환율로 고쳐 쓰세요.'});
+}
+loadFx();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)loadFx()});
 presets();render();msg();mmsg();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
