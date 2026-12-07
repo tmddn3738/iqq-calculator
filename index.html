@@ -351,9 +351,9 @@ function setCur(c){
   presets();render();msg();
 }
 function presets(){
-  var a=st.cur==='USD'?[100,300,500,1000]:[100000,300000,500000,1000000];
-  $('presets').innerHTML=a.map(function(v){return '<button class="pill" data-v="'+v+'">'+(st.cur==='USD'?'$'+v:(v/10000)+'만원')+'</button>'}).join('');
-  Array.prototype.forEach.call($('presets').children,function(b){b.onclick=function(){$('monthly').value=Number(b.dataset.v).toLocaleString('en-US');render()}});
+  var a=st.cur==='USD'?[0,300,500,1000]:[0,500000,1000000,1500000];
+  $('presets').innerHTML=a.map(function(v){return '<button class="pill" data-v="'+v+'">'+(st.cur==='USD'?'$'+v:(v?(v/10000)+'만원':'0원'))+'</button>'}).join('');
+  Array.prototype.forEach.call($('presets').children,function(b){b.onclick=function(){$('monthly').value=Number(b.dataset.v).toLocaleString('en-US');render();renderGoal()}});
 }
 function commaInput(el,cb){el.addEventListener('input',function(){var n=num(el.value);el.value=n?n.toLocaleString('en-US'):'0';(cb||render)()})}
 
