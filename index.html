@@ -180,17 +180,6 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
   <div class="hint" id="crashHint"></div>
 </section>
 
-<!-- 매수 일지 -->
-<section class="card">
-  <h2><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg>매수 일지</h2>
-  <div class="lab" style="margin-top:0">이번에 산 IQQ 1주 가격 (선택, 달러)</div>
-  <div class="inp sm"><input id="jpx" inputmode="decimal" placeholder="예: 23.00" autocomplete="off"><span>$</span></div>
-  <button id="jbtn" class="jb" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span id="jbtxt">이번 달 매수 기록하기</span></button>
-  <div class="js"><div>기록 횟수<b id="jn">0회</b></div><div>누적 매수액<b id="jt">0원</b></div><div>평균 매수가<b id="ja">-</b></div></div>
-  <ul class="jl" id="jl"></ul>
-  <div class="hint">기록은 이 폰(브라우저)에만 저장돼요. 평균 매수가는 단가를 적은 기록만으로 계산합니다.</div>
-</section>
-
 <!-- IQQ 정보 -->
 <section class="card">
   <h2><svg class="i" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>IQQ 구성종목 TOP10 <span style="font-weight:400;color:var(--mute);font-size:12px">2026.12.04 기준</span></h2>
@@ -261,7 +250,7 @@ var FEE=0.10,FG=32,TAXRATE=0.22,TAXFREE=2500000,SECY=0.40;
 var CRASH=[{n:'없음',v:0},{n:'코로나급 −28.6%',v:28.6},{n:'2022년급 −35.6%',v:35.6},{n:'닷컴붕괴급 −83%',v:83}];
 var FXD=[{n:'−10%',v:-10},{n:'변동 없음',v:0},{n:'+10%',v:10}];
 var TOP=[['AAPL','Apple',8.66],['NVDA','NVIDIA',5.74],['MSFT','Microsoft',5.73],['AMZN','Amazon',4.71],['MU','Micron',3.88],['TSLA','Tesla',3.70],['AMD','AMD',3.49],['META','Meta',3.18],['WMT','Walmart',2.92],['GOOGL','Alphabet A',2.87]];
-var st={cur:'KRW',period:10,crash:0,cy:3,fxd:0},J=[];
+var st={cur:'KRW',period:10,crash:0,cy:3,fxd:0};
 var $=function(i){return document.getElementById(i)};
 function num(s){return parseFloat(String(s).replace(/[^0-9.]/g,''))||0}
 function fmtK(n){
@@ -359,7 +348,7 @@ function setCur(c){
   $('goal').value=c==='USD'?'100,000':'100,000,000';
   $('u1').textContent=c==='USD'?'달러 / 월':'원 / 월';$('u2').textContent=c==='USD'?'달러':'원';$('u3').textContent=c==='USD'?'달러':'원';
   Array.prototype.forEach.call($('cur').children,function(b){b.className=b.dataset.c===c?'on':''});
-  presets();render();msg();journal();
+  presets();render();msg();
 }
 function presets(){
   var a=st.cur==='USD'?[100,300,500,1000]:[100000,300000,500000,1000000];
@@ -430,30 +419,7 @@ $('mdYes').onclick=function(){$('md').hidden=true;doSave();leave()};
 $('mdNo').onclick=function(){$('md').hidden=true;leave()};
 window.addEventListener('beforeunload',function(e){if(dirty()&&num($('lump').value)>0){e.preventDefault();e.returnValue=''}});
 
-/* 매수 일지 */
-var JK='iqq-journal-v1';
-try{var jr=localStorage.getItem(JK);if(jr)J=JSON.parse(jr)||[]}catch(e){J=[]}
-function jsave(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){toast('이 환경에서는 저장할 수 없어요')}}
-function ym(t){var d=new Date(t);return d.getFullYear()*100+d.getMonth()+1}
-function journal(){
-  var cm=ym(Date.now()),done=J.some(function(e){return ym(e.t)===cm});
-  $('jbtn').className='jb'+(done?' done':'');
-  $('jbtxt').textContent=done?'이번 달 기록 완료 (한 번 더 기록)':'이번 달 매수 기록하기';
-  $('jn').textContent=J.length+'회';
-  var tot=0,usd=0,sh=0;
-  J.forEach(function(e){tot+=e.c==='USD'?e.a*e.fx:e.a;if(e.px>0){var u=e.c==='USD'?e.a:e.a/e.fx;usd+=u;sh+=u/e.px}});
-  $('jt').textContent=fmtK(tot);
-  $('ja').textContent=sh>0?'$'+(usd/sh).toFixed(2):'-';
-  $('jl').innerHTML=J.slice().reverse().slice(0,6).map(function(e){var d=new Date(e.t),i=J.indexOf(e);
-    return '<li><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span>'+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'</span><b>'+fm(e.a,e.c)+'</b>'+(e.px>0?'<span style="color:var(--mute)">@ $'+e.px+'</span>':'')+'<button class="x" data-t="'+e.t+'" aria-label="삭제"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></li>'}).join('')||'<li style="color:var(--mute)">아직 기록이 없어요</li>';
-  Array.prototype.forEach.call($('jl').querySelectorAll('.x'),function(b){b.onclick=function(){J=J.filter(function(e){return String(e.t)!==b.dataset.t});jsave();journal()}});
-}
-$('jbtn').onclick=function(){
-  var a=num($('monthly').value);if(!a){toast('매월 적립금을 먼저 입력하세요');return}
-  J.push({t:Date.now(),a:a,c:st.cur,fx:fxv(),px:num($('jpx').value)||0});jsave();$('jpx').value='';toast('기록했어요');journal();
-};
-
-presets();render();msg();journal();
+presets();render();msg();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
