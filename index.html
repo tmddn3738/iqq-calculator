@@ -74,7 +74,6 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 #chart{width:100%;height:auto;display:block}
 .crash{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px}
-.gl2{display:grid;gap:8px}
 .gr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
 .gr.base{border:2px solid var(--brand);background:var(--brand-soft)}
 .gr b{margin-left:auto;font-size:16px}
@@ -88,23 +87,6 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 .jl li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .jl li:last-child{border:0}
 .jl .x{margin-left:auto;border:0;background:transparent;color:var(--mute);cursor:pointer;padding:2px 6px}
-.tp{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}
-.tp li{display:grid;grid-template-columns:20px 54px 1fr 50px;gap:8px;align-items:center}
-.tp .bar{height:8px;border-radius:99px;background:var(--brand-soft);overflow:hidden}
-.tp .bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
-.tp .n{color:var(--mute);font-size:12px}
-.tp .w{text-align:right;font-weight:700}
-.dv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.dv div{background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:11px;color:var(--mute)}
-.dv b{display:block;font-size:14px;color:var(--ink);margin-top:2px}
-.mk{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
-@media(max-width:520px){.mk{grid-template-columns:1fr}}
-.gv{font-size:34px;font-weight:800;text-align:center;line-height:1;margin-top:-6px}
-.gl{text-align:center;font-size:13px;font-weight:600;margin-top:4px}
-.mkl{list-style:none;margin:0;padding:0;font-size:13px}
-.mkl li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--mute)}
-.mkl li:last-child{border:0}
-.mkl b{color:var(--ink)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .links a,.src a.ol{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--brand);text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:99px}
 .src{font-size:13px;color:var(--mute)}
@@ -169,31 +151,11 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
   <div class="hint" id="crashHint"></div>
 </section>
 
-<!-- IQQ 정보 -->
+<!-- 실시간 정보 링크 -->
 <section class="card">
-  <h2><svg class="i" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>IQQ 구성종목 TOP10 <span style="font-weight:400;color:var(--mute);font-size:12px">2026.12.04 기준</span></h2>
-  <ul class="tp" id="tp"></ul>
-  <div class="hint" id="tpSum"></div>
-  <h2 style="margin-top:16px"><svg class="i" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>배당 참고</h2>
-  <div class="dv"><div>배당 주기<b>분기</b></div><div>30일 SEC 수익률<b>0.40%</b></div><div>미국 배당세<b>15%</b></div></div>
-  <div class="hint" id="dvEst"></div>
-  <div class="links"><a href="https://kr.tradingview.com/symbols/NASDAQ-IQQ/holdings/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>TradingView 구성종목</a><a href="https://www.ishares.com/us/products/351653/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>iShares 공식</a></div>
-</section>
-
-<!-- 시장 -->
-<section class="card">
-  <h2><svg class="i" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>현재 시장 분위기</h2>
-  <div class="mk">
-    <div><svg viewBox="0 0 200 110" id="gauge" aria-label="공포탐욕지수 게이지"></svg><div class="gv" id="gv"></div><div class="gl" id="gl"></div></div>
-    <ul class="mkl">
-      <li><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>공포탐욕지수 <b>32 (공포)</b> · 12월 2일 보도 기준</span></li>
-      <li><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>11월 20일엔 <b>14 (극단적 공포)</b>까지 하락 후 일부 회복</span></li>
-      <li><svg class="i" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg><span>IQQ 주가수익비율(P/E) <b>약 33~35배</b> → 비싼 편이라 보수 시나리오도 중요</span></li>
-      <li><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6 6 4-4 8 8"/></svg><span>나스닥100 사상 최악 낙폭 <b>−83%</b> (2000~2002), 회복까지 약 16년</span></li>
-    </ul>
-  </div>
-  <div class="hint">공포탐욕지수는 심리 지표일 뿐 수익률 예측 도구가 아니라서 계산식에는 넣지 않았어요. 대신 '시장 충격 가정'으로 하락장 체험이 가능합니다.</div>
-  <div class="links"><a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>CNN 공포탐욕지수 (실시간)</a></div>
+  <h2><svg class="i" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>실시간 시장 정보</h2>
+  <div class="hint" style="margin-top:0">구성종목 비중, 배당, 공포탐욕지수는 계속 바뀌어서 앱에 적어두지 않고 원본 화면으로 연결해요.</div>
+  <div class="links"><a href="https://kr.tradingview.com/symbols/NASDAQ-IQQ/holdings/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>TradingView 구성종목</a><a href="https://www.ishares.com/us/products/351653/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>iShares 공식 (배당 포함)</a><a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>CNN 공포탐욕지수</a></div>
 </section>
 
 </div>
@@ -204,10 +166,9 @@ var SC=[
  {k:'base',name:'기준',rate:10.5,col:'var(--c2)',sub:'1999년 이후 장기 평균',why:'나스닥100 추종 ETF(QQQ)의 1999년 3월~2026년 8월 배당 재투자 연평균 수익률이에요.',url:'https://chartrow.com/quote/qqq/trailing-returns',nm:'ChartRow'},
  {k:'high',name:'낙관',rate:16.0,col:'var(--c3)',sub:'최근 18년 실적',why:'나스닥 공식 자료의 2007년 12월~2025년 12월 나스닥100 연평균 수익률이에요.',url:'https://www.nasdaq.com/docs/ndx-when-performance-matters-q4-2025',nm:'Nasdaq'}
 ];
-var FEE=0.10,FG=32,TAXRATE=0.22,TAXFREE=2500000,SECY=0.40;
+var FEE=0.10,TAXRATE=0.22,TAXFREE=2500000;
 var CRASH=[{n:'없음',v:0},{n:'코로나급 −28.6%',v:28.6},{n:'2022년급 −35.6%',v:35.6},{n:'닷컴붕괴급 −83%',v:83}];
 var FXD=[{n:'−10%',v:-10},{n:'변동 없음',v:0},{n:'+10%',v:10}];
-var TOP=[['AAPL','Apple',8.66],['NVDA','NVIDIA',5.74],['MSFT','Microsoft',5.73],['AMZN','Amazon',4.71],['MU','Micron',3.88],['TSLA','Tesla',3.70],['AMD','AMD',3.49],['META','Meta',3.18],['WMT','Walmart',2.92],['GOOGL','Alphabet A',2.87]];
 var st={cur:'KRW',period:10,crash:0,cy:3,fxd:0};
 var $=function(i){return document.getElementById(i)};
 function num(s){return parseFloat(String(s).replace(/[^0-9.]/g,''))||0}
@@ -262,8 +223,6 @@ function render(){
   Array.prototype.forEach.call($('results').querySelectorAll('.inf'),function(b){b.onclick=function(){openSrc=openSrc===b.dataset.k?'':b.dataset.k;render()}});
   [1,5,10].forEach(function(n){$('tab'+n).className='tab'+(n===y?' on':'')});
   Array.prototype.forEach.call($('fxd').children,function(b,i){b.className='pill'+(FXD[i].v===st.fxd?' on':'')});
-  var ann=base.fv*SECY/100;
-  $('dvEst').textContent='참고: 기준 시나리오 '+y+'년 후 평가금액 기준 연 배당은 약 '+fmt(ann)+'(세전), 미국 15% 원천징수 후 약 '+fmt(ann*0.85)+'예요. 수익률에 이미 재투자로 포함돼 있어 따로 더하지 마세요.';
   drawChart();
 }
 function short(v){
@@ -321,21 +280,6 @@ $('crashYear').onchange=function(){st.cy=+this.value;$('crashHint').textContent=
 $('crashHint').textContent=crashText();
 Array.prototype.forEach.call($('cur').children,function(b){b.onclick=function(){setCur(b.dataset.c)}});
 commaInput($('monthly'));commaInput($('lump'));commaInput($('fx'));
-$('tp').innerHTML=TOP.map(function(t,i){return '<li><span class="n">'+(i+1)+'</span><b>'+t[0]+'</b><span class="bar"><i style="width:'+(t[2]/9*100)+'%"></i></span><span class="w">'+t[2].toFixed(2)+'%</span></li>'}).join('');
-$('tpSum').textContent='상위 10개 종목 합계 '+TOP.reduce(function(a,t){return a+t[2]},0).toFixed(2)+'% · 출처: TradingView';
-
-/* gauge */
-(function(){
-  var zones=[['#d92d20',0,25],['#f79009',25,45],['#98a2b3',45,55],['#7cc576',55,75],['#12915a',75,100]],g='';
-  function pt(p,r){var a=Math.PI*(1-p/100);return [100+r*Math.cos(a),100-r*Math.sin(a)]}
-  zones.forEach(function(z){var a=pt(z[1],80),b=pt(z[2],80);g+='<path d="M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A80 80 0 0 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+'" fill="none" stroke="'+z[0]+'" stroke-width="14"/>'});
-  var n=pt(FG,62);
-  g+='<line x1="100" y1="100" x2="'+n[0].toFixed(1)+'" y2="'+n[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/>';
-  $('gauge').innerHTML=g;$('gv').textContent=FG;
-  $('gl').textContent=FG<25?'극단적 공포':FG<45?'공포':FG<55?'중립':FG<75?'탐욕':'극단적 탐욕';
-  $('gl').style.color=FG<45?'var(--up)':'var(--ink)';
-})();
-
 /* 보유금액 저장 */
 var KEY='iqq-holding-v1',saved=null;
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
