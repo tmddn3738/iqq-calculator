@@ -52,6 +52,12 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 .sc{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
 .sc.base{border:2px solid var(--brand);background:var(--brand-soft)}
 .sc .t{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.sc .inf{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer;padding:0}
+.sc .inf svg{width:13px;height:13px}
+.sc .inf.on{color:var(--brand);border-color:var(--brand)}
+.sc .why{font-size:12px;color:var(--mute);margin:4px 0 6px;line-height:1.5}
+.sc .why a{color:var(--brand);text-decoration:none;white-space:nowrap}
+.sc .bigr{display:flex;align-items:center}
 .sc .t em{font-style:normal;font-weight:400;color:var(--mute);font-size:12px;margin-left:auto}
 .dot{width:10px;height:10px;border-radius:50%}
 .big{font-size:26px;font-weight:800;margin:6px 0 2px;letter-spacing:-.5px}
@@ -193,9 +199,9 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 
 <script>
 var SC=[
- {k:'low',name:'보수',rate:3.3,col:'var(--c1)',sub:'전문기관 전망 기준'},
- {k:'base',name:'기준',rate:10.5,col:'var(--c2)',sub:'1999년 이후 장기 평균'},
- {k:'high',name:'낙관',rate:16.0,col:'var(--c3)',sub:'최근 18년 실적'}
+ {k:'low',name:'보수',rate:3.3,col:'var(--c1)',sub:'전문기관 전망 기준',why:'Vanguard의 향후 10년 미국 성장주 연 수익률 전망(2.3~4.3%)의 중간값이에요.',url:'https://www.morningstar.com/markets/experts-forecast-stock-bond-returns-2026-edition',nm:'Morningstar'},
+ {k:'base',name:'기준',rate:10.5,col:'var(--c2)',sub:'1999년 이후 장기 평균',why:'나스닥100 추종 ETF(QQQ)의 1999년 3월~2026년 8월 배당 재투자 연평균 수익률이에요.',url:'https://chartrow.com/quote/qqq/trailing-returns',nm:'ChartRow'},
+ {k:'high',name:'낙관',rate:16.0,col:'var(--c3)',sub:'최근 18년 실적',why:'나스닥 공식 자료의 2007년 12월~2025년 12월 나스닥100 연평균 수익률이에요.',url:'https://www.nasdaq.com/docs/ndx-when-performance-matters-q4-2025',nm:'Nasdaq'}
 ];
 var FEE=0.10,FG=32,TAXRATE=0.22,TAXFREE=2500000,SECY=0.40;
 var CRASH=[{n:'없음',v:0},{n:'코로나급 −28.6%',v:28.6},{n:'2022년급 −35.6%',v:35.6},{n:'닷컴붕괴급 −83%',v:83}];
@@ -237,6 +243,7 @@ function calc(s,y){
   var pK=fvK-prK,tax=Math.max(0,pK-TAXFREE)*TAXRATE;
   return {principal:principal,fv:fv,profit:profit,pct:principal?profit/principal*100:0,fvK:fvK,pK:pK,tax:tax,netK:pK-tax,netPct:prK?(pK-tax)/prK*100:0};
 }
+var openSrc='';
 function render(){
   var y=st.period,l=num($('lump').value),m=num($('monthly').value);
   $('principal').textContent=fmt(l+m*12*y);
@@ -245,12 +252,13 @@ function render(){
     var c=calc(s,y);if(s.k==='base')base=c;
     var cl=c.profit>=0?'pos':'neg',sg=c.profit>=0?'+':'',cn=c.netK>=0?'pos':'neg',sn=c.netK>=0?'+':'';
     h+='<div class="sc'+(s.k==='base'?' base':'')+'"><div class="t"><span class="dot" style="background:'+s.col+'"></span>'+s.name+' · 연 '+s.rate+'%<em>'+s.sub+'</em></div>'+
-    '<div class="big">'+fmt(c.fv)+'</div>'+
+    '<div class="bigr"><div class="big">'+fmt(c.fv)+'</div><button type="button" class="inf'+(openSrc===s.k?' on':'')+'" data-k="'+s.k+'" aria-label="수익률 출처"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>'+(openSrc===s.k?'<div class="why">연 '+s.rate+'% 근거: '+s.why+' <a href="'+s.url+'" target="_blank" rel="noopener">원문('+s.nm+', 영어)</a></div>':'')+
     (st.cur==='USD'?'<div class="sub" style="margin-bottom:4px"><span>원화 환산 약 <b>'+fmtK(c.fvK)+'</b></span></div>':'')+
     '<div class="sub"><span>수익금 <b class="'+cl+'">'+sg+fmt(c.profit)+'</b></span><span>수익률 <b class="'+cl+'">'+pc(c.pct)+'</b></span></div>'+
     '<div class="tx"><span>세금 <b>'+(c.tax>0?'−'+fmtK(c.tax):'없음')+'</b></span><span>세후 수익금 <b class="'+cn+'">'+sn+fmtK(c.netK)+'</b></span><span>세후 수익률 <b class="'+cn+'">'+pc(c.netPct)+'</b></span></div></div>';
   });
   $('results').innerHTML=h;
+  Array.prototype.forEach.call($('results').querySelectorAll('.inf'),function(b){b.onclick=function(){openSrc=openSrc===b.dataset.k?'':b.dataset.k;render()}});
   [1,5,10].forEach(function(n){$('tab'+n).className='tab'+(n===y?' on':'')});
   Array.prototype.forEach.call($('fxd').children,function(b,i){b.className='pill'+(FXD[i].v===st.fxd?' on':'')});
   var ann=base.fv*SECY/100;
